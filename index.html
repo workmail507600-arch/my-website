@@ -9,6 +9,7 @@
     :root {
       --bg: #0f0d18; --card: #181526; --card2: #1f1b31; --line: #2a2542;
       --text: #e8e6f2; --muted: #9a97b3; --accent: #b39df5; --violet: #a78bfa;
+      --danger: #ef4444; --success: #10b981;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
@@ -22,14 +23,15 @@
     .brand .red { background: linear-gradient(90deg, #ff2d55, #ff7a45); -webkit-background-clip: text;
       background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 8px rgba(255,45,85,.45)); }
     .brand .white { color: #fff; }
-    .brand .x { color: var(--muted); font-size: .9rem; font-weight: 600; font-style: normal; }
-    .brand .ch2 { background: linear-gradient(90deg, #8b5cf6, #38bdf8); -webkit-background-clip: text;
-      background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 8px rgba(139,92,246,.45)); }
     .sub { text-align: center; color: var(--accent); font-weight: 700; font-size: 1.05rem; }
     .pill { display: block; width: fit-content; margin: 8px auto 12px; background: var(--card2); border: 1px solid var(--line);
       color: var(--muted); font-size: 12px; padding: 4px 14px; border-radius: 999px; }
-    .share { width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 11px;
+    
+    .top-actions { display: flex; gap: 8px; }
+    .share { flex: 1; background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 11px;
       border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .admin-toggle-btn { background: var(--card2); border: 1px solid var(--accent); color: var(--accent); padding: 11px 14px;
+      border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
 
     /* ---------- ট্যাব, সার্চ, গ্রুপ হেডার ---------- */
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; scrollbar-width: none; }
@@ -42,7 +44,7 @@
       font-size: 14px; padding: 12px 14px; border-radius: 12px; outline: none; }
     .search:focus { border-color: var(--accent); }
 
-    .count { color: var(--muted); font-size: 12px; margin: 0 2px 6px; }
+    .count { color: var(--muted); font-size: 12px; margin: 0 2px 6px; display: flex; justify-content: space-between; align-items: center; }
     .group-head { display: flex; align-items: center; justify-content: space-between; margin: 20px 2px 10px;
       padding: 9px 14px; background: var(--card2); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0;
       font-weight: 700; font-size: 14px; }
@@ -50,7 +52,7 @@
     .group-head small { color: var(--muted); font-weight: 500; font-size: 12px; }
 
     /* ---------- কার্ড ---------- */
-    .rc { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 16px; }
+    .rc { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 16px; position: relative; }
     .rc-top { display: flex; gap: 14px; }
     .rc-poster { width: 104px; height: 150px; border-radius: 14px; object-fit: cover; flex: none; background: var(--card2); }
     .rc-info { flex: 1; min-width: 0; }
@@ -72,10 +74,44 @@
     .rc-box b { display: block; font-size: 26px; color: #fff; }
     .rc-box span { font-size: 11px; letter-spacing: 1px; color: var(--muted); }
 
+    /* ---------- অ্যাডমিন কার্ড বাটন ---------- */
+    .admin-card-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .btn-edit, .btn-del { flex: 1; padding: 8px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-edit { background: rgba(179,157,245,.2); color: var(--accent); border: 1px solid var(--accent); }
+    .btn-del { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid var(--danger); }
+
+    /* ---------- অ্যাডমিন মোডাল / ফর্ম ---------- */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; justify-content: center;
+      align-items: flex-start; z-index: 10000; padding: 16px; overflow-y: auto; backdrop-filter: blur(6px); }
+    .modal-box { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+      width: 100%; max-width: 440px; margin: auto; position: relative; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-head h3 { margin: 0; color: #fff; font-size: 1.1rem; }
+    .modal-close { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; }
+    
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .form-group input, .form-group select { width: 100%; background: var(--card2); border: 1px solid var(--line);
+      color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary { width: 100%; background: var(--accent); color: #1a1230; border: none; padding: 12px;
+      border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .btn-secondary { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line);
+      padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .admin-bar { background: rgba(179,157,245,.12); border: 1px solid var(--accent); border-radius: 14px;
+      padding: 10px 14px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .admin-bar span { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .admin-bar-btns { display: flex; gap: 6px; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-add { background: var(--accent); color: #1a1230; }
+    .btn-sync { background: var(--card2); color: #fff; border: 1px solid var(--line); }
+    .btn-logout { background: rgba(239,68,68,.2); color: #fca5a5; }
+
     .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 14px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .totop { position: fixed; right: 18px; bottom: 22px; width: 46px; height: 46px; border-radius: 50%; border: none;
-      background: var(--accent); color: #1a1230; font-size: 20px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; }
+      background: var(--accent); color: #1a1230; font-size: 20px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; z-index: 90; }
 
     /* ---------- Telegram popup ---------- */
     #tg-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: flex; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(5px); }
@@ -89,26 +125,148 @@
 <body>
   <div class="brand">
     <span><span class="red">REDLINE</span><span class="white">ANIME</span></span>
-    <!-- দ্বিতীয় চ্যানেল চাইলে নিচের দুই লাইনের কমেন্ট খুলে নাম বসান
-    <span class="x">×</span>
-    <span class="ch2">দ্বিতীয় চ্যানেলের নাম</span>
-    -->
   </div>
   <div class="sub">📅 Anime Schedule</div>
   <span class="pill">IST (Indian Standard Time)</span>
 
-  <button class="share" onclick="sharePage()">🔗 Share Page</button>
+  <div class="top-actions">
+    <button class="share" onclick="sharePage()">🔗 Share Page</button>
+    <button class="admin-toggle-btn" id="adminBtn" onclick="openAdminAuth()">⚙️ Admin</button>
+  </div>
+
+  <!-- অ্যাডমিন কন্ট্রোল বার (লগইন করার পর দেখা যাবে) -->
+  <div class="admin-bar hidden" id="adminBar">
+    <span>🛡️ Admin Mode</span>
+    <div class="admin-bar-btns">
+      <button class="btn-sm btn-add" onclick="openAnimeForm()">+ Add Anime</button>
+      <button class="btn-sm btn-sync" id="migrateBtn" onclick="migrateInitialData()" title="প্রথমবার পুরনো লিস্ট ডাটাবেসে পাঠান">☁️ Sync Old</button>
+      <button class="btn-sm btn-logout" onclick="adminLogout()">Exit</button>
+    </div>
+  </div>
 
   <div class="tabs" id="tabs"></div>
   <input class="search" id="searchInput" type="text" placeholder="Search anime by name..." oninput="applyFilters()" />
-  <div class="count" id="itemCount"></div>
+  <div class="count">
+    <span id="itemCount">Loading schedule...</span>
+    <span id="dbStatus" style="font-size:11px; color:var(--accent);">● Live DB</span>
+  </div>
 
   <div id="animeContainer"></div>
   <div id="emptyMessage" class="empty hidden">No anime found.</div>
 
   <button class="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">↑</button>
 
+  <!-- অ্যাডমিন পাসওয়ার্ড মোডাল -->
+  <div class="modal-overlay hidden" id="authModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔐 Admin Login</h3>
+        <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড দিন..." onkeyup="if(event.key==='Enter') verifyAdmin()" />
+      </div>
+      <button class="btn-primary" onclick="verifyAdmin()">Login</button>
+    </div>
+  </div>
+
+  <!-- অ্যানিমে যোগ/এডিট মোডাল -->
+  <div class="modal-overlay hidden" id="formModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="formTitle">➕ Add New Anime</h3>
+        <button class="modal-close" onclick="closeModal('formModal')">&times;</button>
+      </div>
+      <input type="hidden" id="editDocId" />
+      <div class="form-group">
+        <label>Anime Title *</label>
+        <input type="text" id="fTitle" placeholder="e.g. Naruto: Shippuden" />
+      </div>
+      <div class="form-group">
+        <label>Poster Image URL *</label>
+        <input type="url" id="fImage" placeholder="https://i.postimg.cc/..." />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Season *</label>
+          <input type="text" id="fSeason" placeholder="e.g. Season 1" />
+        </div>
+        <div class="form-group">
+          <label>Next Episode No. *</label>
+          <input type="number" id="fNextEp" placeholder="e.g. 1" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Next Release Date *</label>
+          <input type="date" id="fNextDate" />
+        </div>
+        <div class="form-group">
+          <label>Release Time (IST) *</label>
+          <input type="text" id="fTime" placeholder="e.g. 08:30 PM" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Day of Week *</label>
+          <select id="fDay">
+            <option value="Daily">Daily</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total Episodes (Optional)</label>
+          <input type="number" id="fTotalEp" placeholder="e.g. 12" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Episodes Per Release</label>
+          <input type="number" id="fEpsPer" value="1" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Languages (Comma separated) *</label>
+          <input type="text" id="fLangs" placeholder="Hindi, Tamil, Japanese" />
+        </div>
+      </div>
+      <button class="btn-primary" id="saveAnimeBtn" onclick="saveAnimeToFirebase()">💾 Save Anime</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Compat Version for Direct Browser Script) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
+    // =====================================================================
+    //  ১. আপনার Firebase কনফিগারেশন (ইমেজ থেকে নেওয়া সঠিক তথ্য)
+    // =====================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHH_XanWX6yvwRBtxxNodQeySlw-uLjok",
+      authDomain: "redline-anime-schedule.firebaseapp.com",
+      projectId: "redline-anime-schedule",
+      storageBucket: "redline-anime-schedule.firebasestorage.app",
+      messagingSenderId: "34854280962",
+      appId: "1:34854280962:web:851158401b1b255a76ec1b",
+      measurementId: "G-QP8863GN2T"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const COLLECTION_NAME = "Anime"; // আপনার তৈরি করা কালেকশন নাম
+
+    // অ্যাডমিন পাসওয়ার্ড (নিজের মতো পরিবর্তন করে নিতে পারেন)
+    const ADMIN_PASSWORD = "redline2026";
+    let isAdmin = sessionStorage.getItem("rl_admin") === "true";
+
+    // ---------- Telegram Mini App Setup ----------
     try {
       if (window.Telegram && window.Telegram.WebApp) {
         window.Telegram.WebApp.ready();
@@ -135,47 +293,196 @@
         </div></div>`);
     })();
 
-    // =====================================================================
-    //  অ্যানিমে লিস্ট — নতুন শো যোগ করতে নিচের টেমপ্লেট কপি করুন
-    //  {
-    //    id: 100,                      // প্রতিটির আলাদা id
-    //    title: "Naruto: Shippuden",
-    //    image: "লিঙ্ক",
-    //    season: "Season 1",
-    //    nextEp: 378,                  // পরের রিলিজে যে এপিসোড আসবে (২টা করে এলে প্রথমটা)
-    //    nextDate: "2026-11-10",       // পরের রিলিজের তারিখ (YYYY-MM-DD)
-    //    time: "09:40 PM",             // IST
-    //    dayOfWeek: "Daily",           // "Daily" অথবা "Monday"…"Sunday" (nextDate-এর বারের সাথে মিলতে হবে)
-    //    epsPerRelease: 2,             // (ঐচ্ছিক) প্রতি রিলিজে ২টা এপিসোড হলে 2
-    //    totalEp: 500,                 // শেষ এপিসোড আসার পর শোটা নিজে থেকে সরে যাবে
-    //    languages: ["Hindi", "Japanese"]   // প্রথম ভাষাটা কমলা রঙে হাইলাইট হয়
-    //  },
-    // =====================================================================
-    const animeList = [
-      {"id": 1, "title": "JoJo's Bizarre Adventure: Golden Wind", "image": "https://i.postimg.cc/8z1G3FMp/Watch-Jo-Jos-Bizarre-Adventure-Season-4-Golden-Wind-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 4", "nextEp": 31, "nextDate": "2026-11-10", "time": "10:00 PM", "dayOfWeek": "Daily", "totalEp": 39, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 2, "title": "Naruto: Shippuden", "image": "https://i.postimg.cc/6qLSL0Hr/Watch-Naruto-Shippuden-Season-18-Episodes-Hindi-Dubbed-Download-HD1-683x1024.webp", "season": "Shippuden", "nextEp": 391, "nextDate": "2026-11-30", "time": "08:59 PM", "dayOfWeek": "Daily", "totalEp": 500, "languages": ["Hindi", "Tamil", "Telugu", "Japanese", "Malayalam", "Bengali"], "epsPerRelease": 2},
-      {"id": 3, "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life", "image": "https://i.postimg.cc/XJ9D4L69/Watch-The-Laid-Off-Cheat-Granting-Mage-Enjoys-a-Second-Lease-on-Life-Season-1-Hindi-Dubbed-Episodes.webp", "season": "Season 1", "nextEp": 6, "nextDate": "2026-11-10", "time": "09:00 PM", "dayOfWeek": "Tuesday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 5, "title": "The Detective Is Already Dead", "image": "https://i.postimg.cc/2SwbjTDm/156604l.jpg", "season": "Season 2", "nextEp": 3, "nextDate": "2026-11-11", "time": "07:00 PM", "dayOfWeek": "Wednesday", "totalEp": 13, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 6, "title": "The Exiled Heavy Knight Knows How to Game the System", "image": "https://i.postimg.cc/fbbGv5yr/b-ADz-Mfof-NWYdx-Lnlq-Nu-Mk-O6du34.jpg", "season": "Season 1", "nextEp": 17, "nextDate": "2026-11-12", "time": "09:30 PM", "dayOfWeek": "Thursday", "totalEp": 26, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 7, "title": "The Ramparts of Ice", "image": "https://i.postimg.cc/fRZShp19/158835l.jpg", "season": "Season 2", "nextEp": 7, "nextDate": "2026-11-12", "time": "09:00 PM", "dayOfWeek": "Thursday", "totalEp": 13, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 25, "title": "Dragon Ball Super: Beerus", "image": "https://i.postimg.cc/4x8Hgywp/Watch-Dragon-Ball-Super-Beerus-REMAKE-Hindi-Subbed-Episodes-Download-HD-683x1024.webp", "season": "Season 1", "nextEp": 3, "nextDate": "2026-11-26", "time": "08:30 PM", "dayOfWeek": "Thursday", "languages": ["Hindi", "Tamil", "Telugu"]},
-      {"id": 8, "title": "The Frontier Lord Begins With Zero Subjects", "image": "https://i.postimg.cc/k52sbYBM/Watch-The-Frontier-Lord-Begins-with-Zero-Subjects-Season-1-Hindi-Dubbed-Episodes-Download-HD-683x102.webp", "season": "Season 1", "nextEp": 9, "nextDate": "2026-11-12", "time": "11:30 AM", "dayOfWeek": "Thursday", "totalEp": 12, "languages": ["Hindi", "Japanese"]},
-      {"id": 9, "title": "The Iceblade Sorcerer Shall Rule the World II", "image": "https://i.postimg.cc/rpwdDWV6/159644l.jpg", "season": "Season 2", "nextEp": 3, "nextDate": "2026-11-19", "time": "10:30 PM", "dayOfWeek": "Thursday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 10, "title": "JoJo's Bizarre Adventure (STEEL BALL RUN)", "image": "https://i.postimg.cc/XN8FsRgj/IMG-20260913-122757.jpg", "season": "Season 6", "nextEp": 9, "nextDate": "2026-11-13", "time": "02:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 11, "title": "The Apothecary Diaries", "image": "https://i.postimg.cc/CxNBMJgM/i2F4Vy-A64Hm-Wi-MD4zf-VFbw-UYZWQ.jpg", "season": "Season 3", "nextEp": 4, "nextDate": "2026-11-20", "time": "08:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 12, "title": "Firefly Wedding", "image": "https://i.postimg.cc/J7qPxGr7/Watch-Firefly-Wedding-Season-1-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 1", "nextEp": 3, "nextDate": "2026-11-20", "time": "09:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 13, "title": "Devils' Crest", "image": "https://i.postimg.cc/Fzsb8VrH/Watch-Devils-Crest-Season-1-Hindi-Dubbed-Episodes-Download-HD-724x1024.webp", "season": "Season 1", "nextEp": 3, "nextDate": "2026-11-13", "time": "05:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 14, "title": "Black Torch", "image": "https://i.postimg.cc/7LQpt7Tx/ww-Vm2Mnpm210b5c-Dp-Ggw-OO96KLg.jpg", "season": "Season 1", "nextEp": 12, "nextDate": "2026-11-14", "time": "06:30 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 15, "title": "A Wild Last Boss Appeared!", "image": "https://i.postimg.cc/J76jtJ7d/Watch-A-Wild-Last-Boss-Appeared-Season-2-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 2", "nextEp": 5, "nextDate": "2026-11-14", "time": "07:00 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "Japanese"]},
-      {"id": 16, "title": "The Seven Knights of the Marronnier Kingdom", "image": "https://i.postimg.cc/T39L2Q6f/h-Eiqdco-ZFq3Rqan-Ho-R75HQFn-Wy-K.jpg", "season": "Season 1", "nextEp": 7, "nextDate": "2026-11-14", "time": "08:30 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "Japanese"]},
-      {"id": 17, "title": "Ranma ½ (2024)", "image": "https://i.postimg.cc/zGjbDp10/159199l.jpg", "season": "Season 3", "nextEp": 7, "nextDate": "2026-11-14", "time": "10:30 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 18, "title": "Blue Box", "image": "https://i.postimg.cc/JzqD7KWg/na-It4Nj7Ib8r-R8Oi573OFA9Pv-Of.jpg", "season": "Season 2", "nextEp": 6, "nextDate": "2026-11-15", "time": "01:30 PM", "dayOfWeek": "Sunday", "totalEp": 24, "languages": ["Hindi", "Tamil", "Telugu", "English"]},
-      {"id": 19, "title": "Overgeared", "image": "https://i.postimg.cc/0yjWTZLT/file-00000000761c81f4ac2642eb7c01b261.png", "season": "Season 1", "nextEp": 8, "nextDate": "2026-11-15", "time": "08:00 PM", "dayOfWeek": "Sunday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
-      {"id": 20, "title": "Mushoku Tensei: Jobless Reincarnation Season 3", "image": "https://i.postimg.cc/W4fQYrJq/158090l.jpg", "season": "Season 3", "nextEp": 12, "nextDate": "2026-11-15", "time": "08:30 PM", "dayOfWeek": "Sunday", "totalEp": 14, "languages": ["Hindi", "English", "Japanese"]},
-      {"id": 21, "title": "As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World", "image": "https://i.postimg.cc/sXnGQdzZ/Watch-As-a-Reincarnated-Aristocrat-Ill-Use-My-Appraisal-Skill-Season-3-Hindi-Subbed-Episodes-Downloa.jpg", "season": "Season 3", "nextEp": 8, "nextDate": "2026-11-22", "time": "08:30 PM", "dayOfWeek": "Sunday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "Japanese"]},
-      {"id": 22, "title": "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé", "image": "https://i.postimg.cc/Jzby3BmR/Watch-Even-Though-Im-a-Super-Timid-Noble-Girl-I-Accepted-the-Bet-from-My-Cunning-Fiance-Season-1-Hin.webp", "season": "Season 1", "nextEp": 5, "nextDate": "2026-11-22", "time": "08:00 PM", "dayOfWeek": "Sunday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "Japanese"]},
-      {"id": 24, "title": "PSYREN", "image": "https://i.postimg.cc/8c25MTnn/Watch-PSYREN-Season-1-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 1", "nextEp": 5, "nextDate": "2026-11-23", "time": "08:00 PM", "dayOfWeek": "Monday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]}
+    // ব্যাকআপ / প্রথমবার মাইগ্রেশনের জন্য পুরনো লিস্ট
+    const fallbackAnimeList = [
+      {"title": "JoJo's Bizarre Adventure: Golden Wind", "image": "https://i.postimg.cc/8z1G3FMp/Watch-Jo-Jos-Bizarre-Adventure-Season-4-Golden-Wind-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 4", "nextEp": 31, "nextDate": "2026-11-10", "time": "10:00 PM", "dayOfWeek": "Daily", "totalEp": 39, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "Naruto: Shippuden", "image": "https://i.postimg.cc/6qLSL0Hr/Watch-Naruto-Shippuden-Season-18-Episodes-Hindi-Dubbed-Download-HD1-683x1024.webp", "season": "Shippuden", "nextEp": 391, "nextDate": "2026-11-30", "time": "08:59 PM", "dayOfWeek": "Daily", "totalEp": 500, "languages": ["Hindi", "Tamil", "Telugu", "Japanese", "Malayalam", "Bengali"], "epsPerRelease": 2},
+      {"title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life", "image": "https://i.postimg.cc/XJ9D4L69/Watch-The-Laid-Off-Cheat-Granting-Mage-Enjoys-a-Second-Lease-on-Life-Season-1-Hindi-Dubbed-Episodes.webp", "season": "Season 1", "nextEp": 6, "nextDate": "2026-11-10", "time": "09:00 PM", "dayOfWeek": "Tuesday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "The Detective Is Already Dead", "image": "https://i.postimg.cc/2SwbjTDm/156604l.jpg", "season": "Season 2", "nextEp": 3, "nextDate": "2026-11-11", "time": "07:00 PM", "dayOfWeek": "Wednesday", "totalEp": 13, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "The Exiled Heavy Knight Knows How to Game the System", "image": "https://i.postimg.cc/fbbGv5yr/b-ADz-Mfof-NWYdx-Lnlq-Nu-Mk-O6du34.jpg", "season": "Season 1", "nextEp": 17, "nextDate": "2026-11-12", "time": "09:30 PM", "dayOfWeek": "Thursday", "totalEp": 26, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "The Ramparts of Ice", "image": "https://i.postimg.cc/fRZShp19/158835l.jpg", "season": "Season 2", "nextEp": 7, "nextDate": "2026-11-12", "time": "09:00 PM", "dayOfWeek": "Thursday", "totalEp": 13, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "Dragon Ball Super: Beerus", "image": "https://i.postimg.cc/4x8Hgywp/Watch-Dragon-Ball-Super-Beerus-REMAKE-Hindi-Subbed-Episodes-Download-HD-683x1024.webp", "season": "Season 1", "nextEp": 3, "nextDate": "2026-11-26", "time": "08:30 PM", "dayOfWeek": "Thursday", "languages": ["Hindi", "Tamil", "Telugu"]},
+      {"title": "The Frontier Lord Begins With Zero Subjects", "image": "https://i.postimg.cc/k52sbYBM/Watch-The-Frontier-Lord-Begins-with-Zero-Subjects-Season-1-Hindi-Dubbed-Episodes-Download-HD-683x102.webp", "season": "Season 1", "nextEp": 9, "nextDate": "2026-11-12", "time": "11:30 AM", "dayOfWeek": "Thursday", "totalEp": 12, "languages": ["Hindi", "Japanese"]},
+      {"title": "The Iceblade Sorcerer Shall Rule the World II", "image": "https://i.postimg.cc/rpwdDWV6/159644l.jpg", "season": "Season 2", "nextEp": 3, "nextDate": "2026-11-19", "time": "10:30 PM", "dayOfWeek": "Thursday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "JoJo's Bizarre Adventure (STEEL BALL RUN)", "image": "https://i.postimg.cc/XN8FsRgj/IMG-20260913-122757.jpg", "season": "Season 6", "nextEp": 9, "nextDate": "2026-11-13", "time": "02:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "The Apothecary Diaries", "image": "https://i.postimg.cc/CxNBMJgM/i2F4Vy-A64Hm-Wi-MD4zf-VFbw-UYZWQ.jpg", "season": "Season 3", "nextEp": 4, "nextDate": "2026-11-20", "time": "08:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "Firefly Wedding", "image": "https://i.postimg.cc/J7qPxGr7/Watch-Firefly-Wedding-Season-1-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 1", "nextEp": 3, "nextDate": "2026-11-20", "time": "09:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "Devils' Crest", "image": "https://i.postimg.cc/Fzsb8VrH/Watch-Devils-Crest-Season-1-Hindi-Dubbed-Episodes-Download-HD-724x1024.webp", "season": "Season 1", "nextEp": 3, "nextDate": "2026-11-13", "time": "05:30 PM", "dayOfWeek": "Friday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "Black Torch", "image": "https://i.postimg.cc/7LQpt7Tx/ww-Vm2Mnpm210b5c-Dp-Ggw-OO96KLg.jpg", "season": "Season 1", "nextEp": 12, "nextDate": "2026-11-14", "time": "06:30 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "A Wild Last Boss Appeared!", "image": "https://i.postimg.cc/J76jtJ7d/Watch-A-Wild-Last-Boss-Appeared-Season-2-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 2", "nextEp": 5, "nextDate": "2026-11-14", "time": "07:00 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "Japanese"]},
+      {"title": "The Seven Knights of the Marronnier Kingdom", "image": "https://i.postimg.cc/T39L2Q6f/h-Eiqdco-ZFq3Rqan-Ho-R75HQFn-Wy-K.jpg", "season": "Season 1", "nextEp": 7, "nextDate": "2026-11-14", "time": "08:30 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "Japanese"]},
+      {"title": "Ranma ½ (2024)", "image": "https://i.postimg.cc/zGjbDp10/159199l.jpg", "season": "Season 3", "nextEp": 7, "nextDate": "2026-11-14", "time": "10:30 PM", "dayOfWeek": "Saturday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "Blue Box", "image": "https://i.postimg.cc/JzqD7KWg/na-It4Nj7Ib8r-R8Oi573OFA9Pv-Of.jpg", "season": "Season 2", "nextEp": 6, "nextDate": "2026-11-15", "time": "01:30 PM", "dayOfWeek": "Sunday", "totalEp": 24, "languages": ["Hindi", "Tamil", "Telugu", "English"]},
+      {"title": "Overgeared", "image": "https://i.postimg.cc/0yjWTZLT/file-00000000761c81f4ac2642eb7c01b261.png", "season": "Season 1", "nextEp": 8, "nextDate": "2026-11-15", "time": "08:00 PM", "dayOfWeek": "Sunday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "English", "Japanese"]},
+      {"title": "Mushoku Tensei: Jobless Reincarnation Season 3", "image": "https://i.postimg.cc/W4fQYrJq/158090l.jpg", "season": "Season 3", "nextEp": 12, "nextDate": "2026-11-15", "time": "08:30 PM", "dayOfWeek": "Sunday", "totalEp": 14, "languages": ["Hindi", "English", "Japanese"]},
+      {"title": "As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World", "image": "https://i.postimg.cc/sXnGQdzZ/Watch-As-a-Reincarnated-Aristocrat-Ill-Use-My-Appraisal-Skill-Season-3-Hindi-Subbed-Episodes-Downloa.jpg", "season": "Season 3", "nextEp": 8, "nextDate": "2026-11-22", "time": "08:30 PM", "dayOfWeek": "Sunday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "Japanese"]},
+      {"title": "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé", "image": "https://i.postimg.cc/Jzby3BmR/Watch-Even-Though-Im-a-Super-Timid-Noble-Girl-I-Accepted-the-Bet-from-My-Cunning-Fiance-Season-1-Hin.webp", "season": "Season 1", "nextEp": 5, "nextDate": "2026-11-22", "time": "08:00 PM", "dayOfWeek": "Sunday", "totalEp": 12, "languages": ["Hindi", "Tamil", "Telugu", "Japanese"]},
+      {"title": "PSYREN", "image": "https://i.postimg.cc/8c25MTnn/Watch-PSYREN-Season-1-Hindi-Dubbed-Episodes-Download-HD-683x1024.webp", "season": "Season 1", "nextEp": 5, "nextDate": "2026-11-23", "time": "08:00 PM", "dayOfWeek": "Monday", "totalEp": 12, "languages": ["Hindi", "English", "Japanese"]}
     ];
+
+    let animeList = [];
+
+    // ---------- রিয়েল-টাইম Firebase লিসেনার ----------
+    db.collection(COLLECTION_NAME).onSnapshot((snapshot) => {
+      animeList = [];
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        // অসম্পূর্ণ টেস্ট ডকুমেন্ট বাদ দেওয়ার জন্য চেক
+        if (data.title && data.nextDate && data.time) {
+          animeList.push({ docId: doc.id, ...data });
+        }
+      });
+      document.getElementById("dbStatus").textContent = "● Live DB Synced";
+      applyFilters();
+    }, (error) => {
+      console.error("Firestore Error:", error);
+      document.getElementById("dbStatus").textContent = "⚠️ DB Offline (Rules Check)";
+      document.getElementById("dbStatus").style.color = "#ef4444";
+    });
+
+    // ---------- অ্যাডমিন ফাংশনসমূহ ----------
+    function updateAdminUI() {
+      document.getElementById("adminBar").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminBtn").textContent = isAdmin ? "🛡️ Admin ON" : "⚙️ Admin";
+      applyFilters();
+    }
+
+    function openAdminAuth() {
+      if (isAdmin) {
+        openAnimeForm();
+        return;
+      }
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("authModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPassInput").focus(), 100);
+    }
+
+    function verifyAdmin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === ADMIN_PASSWORD) {
+        isAdmin = true;
+        sessionStorage.setItem("rl_admin", "true");
+        closeModal("authModal");
+        updateAdminUI();
+      } else {
+        alert("❌ ভুল পাসওয়ার্ড!");
+      }
+    }
+
+    function adminLogout() {
+      isAdmin = false;
+      sessionStorage.removeItem("rl_admin");
+      updateAdminUI();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function openAnimeForm(docId = null) {
+      document.getElementById("editDocId").value = docId || "";
+      document.getElementById("formTitle").textContent = docId ? "✏️ Edit Anime" : "➕ Add New Anime";
+
+      if (docId) {
+        const item = animeList.find(a => a.docId === docId);
+        if (!item) return;
+        document.getElementById("fTitle").value = item.title || "";
+        document.getElementById("fImage").value = item.image || "";
+        document.getElementById("fSeason").value = item.season || "";
+        document.getElementById("fNextEp").value = item.nextEp || 1;
+        document.getElementById("fNextDate").value = item.nextDate || "";
+        document.getElementById("fTime").value = item.time || "";
+        document.getElementById("fDay").value = item.dayOfWeek || "Daily";
+        document.getElementById("fTotalEp").value = item.totalEp || "";
+        document.getElementById("fEpsPer").value = item.epsPerRelease || 1;
+        document.getElementById("fLangs").value = (item.languages || []).join(", ");
+      } else {
+        document.getElementById("fTitle").value = "";
+        document.getElementById("fImage").value = "";
+        document.getElementById("fSeason").value = "Season 1";
+        document.getElementById("fNextEp").value = "1";
+        document.getElementById("fNextDate").value = new Date().toISOString().split("T")[0];
+        document.getElementById("fTime").value = "08:30 PM";
+        document.getElementById("fDay").value = "Daily";
+        document.getElementById("fTotalEp").value = "12";
+        document.getElementById("fEpsPer").value = "1";
+        document.getElementById("fLangs").value = "Hindi, Japanese";
+      }
+      document.getElementById("formModal").classList.remove("hidden");
+    }
+
+    async function saveAnimeToFirebase() {
+      const btn = document.getElementById("saveAnimeBtn");
+      const docId = document.getElementById("editDocId").value;
+      const title = document.getElementById("fTitle").value.trim();
+      const image = document.getElementById("fImage").value.trim();
+      const season = document.getElementById("fSeason").value.trim();
+      const nextEp = parseInt(document.getElementById("fNextEp").value, 10);
+      const nextDate = document.getElementById("fNextDate").value.trim();
+      const time = document.getElementById("fTime").value.trim();
+      const dayOfWeek = document.getElementById("fDay").value;
+      const totalEpRaw = document.getElementById("fTotalEp").value.trim();
+      const epsPerRelease = parseInt(document.getElementById("fEpsPer").value, 10) || 1;
+      const languages = document.getElementById("fLangs").value.split(",").map(s => s.trim()).filter(Boolean);
+
+      if (!title || !image || !season || !nextEp || !nextDate || !time || languages.length === 0) {
+        alert("⚠️ দয়া করে সব প্রয়োজনীয় ঘর (*) পূরণ করুন।");
+        return;
+      }
+
+      const payload = {
+        title, image, season, nextEp, nextDate, time, dayOfWeek, epsPerRelease, languages
+      };
+      if (totalEpRaw) payload.totalEp = parseInt(totalEpRaw, 10);
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        if (docId) {
+          await db.collection(COLLECTION_NAME).doc(docId).update(payload);
+        } else {
+          await db.collection(COLLECTION_NAME).add(payload);
+        }
+        closeModal("formModal");
+      } catch (err) {
+        alert("❌ সেভ করতে সমস্যা হয়েছে: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Save Anime";
+      }
+    }
+
+    async function deleteAnime(docId, title) {
+      if (!confirm(`আপনি কি নিশ্চিত যে "${title}" ডিলিট করতে চান?`)) return;
+      try {
+        await db.collection(COLLECTION_NAME).doc(docId).delete();
+      } catch (err) {
+        alert("❌ ডিলিট করতে সমস্যা হয়েছে: " + err.message);
+      }
+    }
+
+    // প্রথমবার পুরনো ২৩টি অ্যানিমে এক ক্লিকে Firestore-এ পাঠানোর ফাংশন
+    async function migrateInitialData() {
+      if (!confirm("আপনি কি পুরনো ২৩টি অ্যানিমে একসাথে Firebase ডাটাবেসে আপলোড করতে চান? (শুধুমাত্র একবারই করবেন)")) return;
+      const btn = document.getElementById("migrateBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      try {
+        const batch = db.batch();
+        fallbackAnimeList.forEach(item => {
+          const ref = db.collection(COLLECTION_NAME).doc();
+          batch.set(ref, item);
+        });
+        await batch.commit();
+        alert("✅ সব অ্যানিমে সফলভাবে Firebase ডাটাবেসে যুক্ত হয়েছে!");
+      } catch (err) {
+        alert("❌ আপলোড ব্যর্থ হয়েছে: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ Sync Old";
+      }
+    }
 
     // ---------- সময়ের হিসাব (সবকিছু IST ঘড়ি ধরে) ----------
     const DAY = 86400000;
@@ -213,24 +520,26 @@
       return `${WEEKDAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()} at ${h}:${mi} ${ap} IST`;
     }
 
-    // একটা শো-র বর্তমান অবস্থা। null মানে লুকিয়ে রাখো (শেষ বা শুরু হয়নি)।
     function getInfo(a, nowMs) {
       const per = a.epsPerRelease || 1;
       const step = a.dayOfWeek === "Daily" ? DAY : 7 * DAY;
       const first = firstReleaseMs(a);
       const released = nowMs >= first ? Math.floor((nowMs - first) / step) + 1 : 0;
-      const last = (a.nextEp - 1) + per * released;       // এ পর্যন্ত আসা শেষ এপিসোড
-      if (last < 1) return null;                          // এখনো শুরুই হয়নি
-      if (typeof a.totalEp === "number" && last >= a.totalEp) return null; // সিজন শেষ
+      const last = (a.nextEp - 1) + per * released;
+      // অ্যাডমিন মোডে সব শো দেখাবে যাতে এডিট করা যায়, সাধারণ ইউজারদের জন্য শেষ হওয়া শো লুকানো থাকবে
+      if (!isAdmin) {
+        if (last < 1) return null;
+        if (typeof a.totalEp === "number" && last >= a.totalEp) return null;
+      }
       const nFirst = a.nextEp + per * released;
       let nLast = nFirst + per - 1;
       if (typeof a.totalEp === "number") nLast = Math.min(nLast, a.totalEp);
-      return { last, nFirst, nLast, nextMs: first + released * step };
+      return { last: Math.max(0, last), nFirst, nLast, nextMs: first + released * step };
     }
 
     // ---------- রেন্ডার ----------
     let currentDay = "All";
-    let visible = [];   // [{a, info}]
+    let visible = [];
     let needsRerender = false;
 
     const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -241,8 +550,15 @@
       const daily = a.dayOfWeek === "Daily";
       const sched = daily ? "Daily" : `Weekly · ${a.dayOfWeek}`;
       const nextTxt = info.nFirst === info.nLast ? `Episode ${info.nFirst}` : `Episodes ${info.nFirst}–${info.nLast}`;
+      
+      const adminControls = isAdmin ? `
+        <div class="admin-card-actions">
+          <button class="btn-edit" onclick="openAnimeForm('${a.docId}')">✏️ Edit</button>
+          <button class="btn-del" onclick="deleteAnime('${a.docId}', '${esc(a.title).replace(/'/g, "\\'")}')">🗑️ Delete</button>
+        </div>` : "";
+
       return `
-      <div class="rc" id="card-${a.id}">
+      <div class="rc" id="card-${a.docId}">
         <div class="rc-top">
           <img class="rc-poster" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.visibility='hidden'" />
           <div class="rc-info">
@@ -259,11 +575,12 @@
         <div class="rc-label">NEXT EPISODE</div>
         <div class="rc-next">→ ${nextTxt}<small>${fmtDate(info.nextMs)}</small></div>
         <div class="rc-grid">
-          <div class="rc-box"><b id="d-${a.id}">00</b><span>DAYS</span></div>
-          <div class="rc-box"><b id="h-${a.id}">00</b><span>HRS</span></div>
-          <div class="rc-box"><b id="m-${a.id}">00</b><span>MIN</span></div>
-          <div class="rc-box"><b id="s-${a.id}">00</b><span>SEC</span></div>
+          <div class="rc-box"><b id="d-${a.docId}">00</b><span>DAYS</span></div>
+          <div class="rc-box"><b id="h-${a.docId}">00</b><span>HRS</span></div>
+          <div class="rc-box"><b id="m-${a.docId}">00</b><span>MIN</span></div>
+          <div class="rc-box"><b id="s-${a.docId}">00</b><span>SEC</span></div>
         </div>
+        ${adminControls}
       </div>`;
     }
 
@@ -287,7 +604,6 @@
         visible.push({ a, info });
       });
 
-      // গ্রুপ: ডেইলি সবসময় উপরে, তারপর সোম→রবি (সময় অনুযায়ী সাজানো)
       const byTime = (x, y) => parseTime(x.a.time) - parseTime(y.a.time);
       const groups = [];
       const daily = visible.filter(v => v.a.dayOfWeek === "Daily").sort(byTime);
@@ -303,7 +619,6 @@
         <div class="group-head ${g.cls}"><span>${g.head}</span><small>${g.sub} · ${g.items.length} show${g.items.length > 1 ? "s" : ""}</small></div>
         ${g.items.map(v => cardHTML(v.a, v.info)).join("")}`).join("");
 
-      // কাউন্ট ও টিক-লিস্ট শুধু যা সত্যিই দেখানো হচ্ছে
       visible = groups.flatMap(g => g.items);
       document.getElementById("itemCount").textContent = `${visible.length} shows`;
       document.getElementById("emptyMessage").classList.toggle("hidden", visible.length > 0);
@@ -316,16 +631,15 @@
       for (const v of visible) {
         const diff = Math.floor((v.info.nextMs - nowMs) / 1000);
         if (diff <= 0) { needsRerender = true; continue; }
-        const set = (p, val) => { const el = document.getElementById(`${p}-${v.a.id}`); if (el) el.textContent = String(val).padStart(2, "0"); };
+        const set = (p, val) => { const el = document.getElementById(`${p}-${v.a.docId}`); if (el) el.textContent = String(val).padStart(2, "0"); };
         set("d", Math.floor(diff / 86400));
         set("h", Math.floor((diff % 86400) / 3600));
         set("m", Math.floor((diff % 3600) / 60));
         set("s", diff % 60);
       }
-      if (needsRerender) applyFilters(); // রিলিজ হলে এপিসোড নম্বর ও পরের সময় নতুন করে হিসাব
+      if (needsRerender) applyFilters();
     }
 
-    // ---------- ট্যাব ----------
     function buildTabs() {
       const items = [["All", "All days"], ["Monday", "Mon"], ["Tuesday", "Tue"], ["Wednesday", "Wed"],
         ["Thursday", "Thu"], ["Friday", "Fri"], ["Saturday", "Sat"], ["Sunday", "Sun"]];
@@ -348,15 +662,9 @@
       }
     }
 
-    // ডেটা চেক: nextDate-এর বার আর dayOfWeek না মিললে কনসোলে সতর্ক করবে
-    animeList.forEach(a => {
-      if (a.dayOfWeek === "Daily") return;
-      const wd = WEEKDAYS[new Date(firstReleaseMs(a)).getUTCDay()];
-      if (wd !== a.dayOfWeek) console.warn(`[schedule] "${a.title}": nextDate ${a.nextDate} is ${wd}, but dayOfWeek is ${a.dayOfWeek}`);
-    });
-
     buildTabs();
-    selectDay(WEEKDAYS[new Date(nowIstMs()).getUTCDay()]); // খোলার সময় আজকের বার; সবসময় All চাইলে selectDay("All")
+    updateAdminUI();
+    selectDay(WEEKDAYS[new Date(nowIstMs()).getUTCDay()]);
     setInterval(tick, 1000);
   </script>
 </body>
