@@ -994,19 +994,71 @@
     dateRow.style.display = tba ? "none" : "";
     $("upCheckLabel").style.display = tba ? "none" : "flex";
     if (tba) {
-      if (checkedBeforeTba === null) checkedBeforeTba = $("fUpcoming").checked;
-      $("fUpcoming").checked = true;
-    } else if (checkedBeforeTba !== null) {
-      $("fUpcoming").checked = checkedBeforeTba;
-      checkedBeforeTba = null;
+      if (checkedBeforeTba === null) checkedB<!-- ===== UPCOMING ADD-ON (Paste right above </body>) ===== -->
+<style>
+  .up-bar { display:block; text-align:left; cursor:pointer; margin:12px 0 0; font-weight:700; border-color:var(--accent); color:var(--accent); }
+  #upcomingSection { scroll-margin-top:12px; margin-top:16px; }
+  .up-check { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--accent); }
+  .up-check input { width:18px; height:18px; accent-color:var(--accent); }
+</style>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  function initUpcomingUI() {
+    if ($("searchInput") && !$("upBar")) {
+      $("searchInput").insertAdjacentHTML("beforebegin",
+        '<button type="button" class="search up-bar" id="upBar">🚀 Upcoming Anime ↓</button>');
+      $("upBar").onclick = () => $("upcomingSection").scrollIntoView({ behavior: "smooth" });
+    }
+    if ($("emptyMessage") && !$("upcomingSection")) {
+      $("emptyMessage").insertAdjacentHTML("afterend", '<div id="upcomingSection"></div>');
+    }
+    const fNextDate = $("fNextDate");
+    if (fNextDate && !$("upCheckLabel")) {
+      const dateRow = fNextDate.closest(".form-row");
+      if (dateRow) {
+        dateRow.insertAdjacentHTML("afterend",
+          '<label class="up-check" id="upCheckLabel"><input type="checkbox" id="fUpcoming"> Show in Upcoming section</label>');
+      }
+    }
+    const fDay = $("fDay");
+    if (fDay && !Array.from(fDay.options).some(o => o.value === "TBA")) {
+      fDay.add(new Option("To Be Announced", "TBA"));
     }
   }
-  $("fDay").addEventListener("change", toggleTbaFields);
 
-  $("fNextDate").addEventListener("change", () => {
-    const v = $("fNextDate").value;
-    if (v) $("fDay").value = WEEKDAYS[new Date(v + "T00:00:00Z").getUTCDay()];
-  });
+  initUpcomingUI();
+
+  let checkedBeforeTba = null;
+  function toggleTbaFields() {
+    const fDay = $("fDay");
+    const fNextDate = $("fNextDate");
+    const fUpcoming = $("fUpcoming");
+    if (!fDay || !fNextDate) return;
+    const dateRow = fNextDate.closest(".form-row");
+    const upLabel = $("upCheckLabel");
+    const tba = fDay.value === "TBA";
+    if (dateRow) dateRow.style.display = tba ? "none" : "";
+    if (upLabel) upLabel.style.display = tba ? "none" : "flex";
+    if (fUpcoming) {
+      if (tba) {
+        if (checkedBeforeTba === null) checkedBeforeTba = fUpcoming.checked;
+        fUpcoming.checked = true;
+      } else if (checkedBeforeTba !== null) {
+        fUpcoming.checked = checkedBeforeTba;
+        checkedBeforeTba = null;
+      }
+    }
+  }
+
+  if ($("fDay")) $("fDay").addEventListener("change", toggleTbaFields);
+  if ($("fNextDate")) {
+    $("fNextDate").addEventListener("change", () => {
+      const v = $("fNextDate").value;
+      if (v && $("fDay")) $("fDay").value = WEEKDAYS[new Date(v + "T00:00:00Z").getUTCDay()];
+    });
+  }
 
   const isTba = a => a.dayOfWeek === "TBA";
   const sortKey = a => isTba(a) ? Number.MAX_SAFE_INTEGER : firstReleaseMs(a);
@@ -1075,21 +1127,26 @@
   }
 
   function renderUpcoming() {
+    initUpcomingUI();
     const q = $("searchInput").value.toLowerCase().trim();
     const all = animeList.filter(isUpcoming).sort((x, y) => sortKey(x) - sortKey(y));
     shownIds = all.map(a => a.docId);
     const items = all.filter(a => a.title.toLowerCase().includes(q));
-    $("upBar").textContent = `🚀 Upcoming Anime (${all.length}) ↓`;
+    if ($("upBar")) $("upBar").textContent = `🚀 Upcoming Anime (${all.length}) ↓`;
     if (items.length) $("emptyMessage").classList.add("hidden");
-    $("upcomingSection").innerHTML =
-      `<div class="group-head"><span>🚀 Upcoming</span><small>${items.length} shows</small></div>` +
-      (items.length ? items.map(upCard).join("") : '<div class="empty">No upcoming anime.</div>');
+    if ($("upcomingSection")) {
+      $("upcomingSection").innerHTML =
+        `<div class="group-head"><span>🚀 Upcoming</span><small>${items.length} shows</small></div>` +
+        (items.length ? items.map(upCard).join("") : '<div class="empty">No upcoming anime.</div>');
+    }
   }
 
-  $("upcomingSection").addEventListener("click", e => {
-    const id = e.target.dataset.del;
-    const a = id && animeList.find(x => x.docId === id);
-    if (a) deleteAnime(id, a.title);
+  document.addEventListener("click", e => {
+    if (e.target.closest("#upcomingSection") && e.target.dataset.del) {
+      const id = e.target.dataset.del;
+      const a = animeList.find(x => x.docId === id);
+      if (a) deleteAnime(id, a.title);
+    }
   });
 
   const baseApply = applyFilters;
@@ -1102,9 +1159,10 @@
 
   const baseOpen = openAnimeForm;
   openAnimeForm = function (docId = null) {
+    initUpcomingUI();
     const item = animeList.find(a => a.docId === docId);
     checkedBeforeTba = null;
-    $("fUpcoming").checked = !!(item && item.upcoming);
+    if ($("fUpcoming")) $("fUpcoming").checked = !!(item && item.upcoming);
     baseOpen(docId);
     if (item && isTba(item)) $("fTime").value = "";
     toggleTbaFields();
@@ -1116,7 +1174,7 @@
   const baseSave = saveAnimeToFirebase;
   saveAnimeToFirebase = async function () {
     const tba = $("fDay").value === "TBA";
-    const upcoming = tba || $("fUpcoming").checked;
+    const upcoming = tba || ($("fUpcoming") ? $("fUpcoming").checked : false);
     const extra = tba ? { upcoming, nextDate: "TBA", time: "TBA" } : { upcoming };
     const oldDate = $("fNextDate").value, oldTime = $("fTime").value;
     if (tba) {
@@ -1159,6 +1217,5 @@
 })();
 </script>
 <!-- ===== UPCOMING ADD-ON END ===== -->
-
 </body>
 </html>
