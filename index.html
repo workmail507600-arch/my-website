@@ -667,8 +667,7 @@
     selectDay(WEEKDAYS[new Date(nowIstMs()).getUTCDay()]);
     setInterval(tick, 1000);
   </script>
-  <!-- ===== UPCOMING ADD-ON (</body> à¦à¦° à¦ à¦¿à¦• à¦‰à¦ªà¦°à§‡ à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨) ===== -->
-<s<!-- ===== UPCOMING ADD-ON (Paste right above </body>) ===== -->
+  <!-- ===== UPCOMING ADD-ON (Paste right above </body>) ===== -->
 <style>
   .up-bar { display:block; text-align:left; cursor:pointer; margin:12px 0 0; font-weight:700; border-color:var(--accent); color:var(--accent); }
   #upcomingSection { scroll-margin-top:12px; margin-top:16px; }
@@ -704,7 +703,7 @@
   }
   $("fDay").addEventListener("change", toggleTbaFields);
 
-  // তারিখ বাছলে দিন নিজে থেকে বসবে (Daily হলে পরে হাতে বেছে নিন)
+  // Auto-set weekday when a release date is selected
   $("fNextDate").addEventListener("change", () => {
     const v = $("fNextDate").value;
     if (v) $("fDay").value = WEEKDAYS[new Date(v + "T00:00:00Z").getUTCDay()];
@@ -725,7 +724,20 @@
     return `${days} day${days > 1 ? "s" : ""} left`;
   }
 
+  function getTimerParts(ms) {
+    const diff = Math.max(0, ms - nowIstMs());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const pad = n => String(n).padStart(2, "0");
+    return { d: pad(d), h: pad(h), m: pad(m), s: pad(s) };
+  }
+
   function upCard(a) {
+    const tba = isTba(a);
+    const relMs = tba ? 0 : firstReleaseMs(a);
+    const t = tba ? null : getTimerParts(relMs);
     const langs = (a.languages || []).map((l, i) =>
       `<span class="rc-lang${i === 0 ? ' first' : ''}">${esc(l)}</span>`).join("");
     const admin = isAdmin ? `
@@ -733,6 +745,14 @@
         <button class="btn-edit" onclick="openAnimeForm('${a.docId}')">✏️ Edit</button>
         <button class="btn-del" data-del="${a.docId}">🗑️ Delete</button>
       </div>` : "";
+    const timerHtml = tba ? "" : `
+      <div class="cd-grid" id="up-cd-${a.docId}">
+        <div class="cd-box"><div class="cd-num" data-u="d">${t.d}</div><div class="cd-lbl">DAYS</div></div>
+        <div class="cd-box"><div class="cd-num" data-u="h">${t.h}</div><div class="cd-lbl">HRS</div></div>
+        <div class="cd-box"><div class="cd-num" data-u="m">${t.m}</div><div class="cd-lbl">MIN</div></div>
+        <div class="cd-box"><div class="cd-num" data-u="s">${t.s}</div><div class="cd-lbl">SEC</div></div>
+      </div>`;
+
     return `
       <div class="rc">
         <div class="rc-top">
@@ -748,7 +768,8 @@
         </div>
         <div class="rc-div"></div>
         <div class="rc-label">RELEASE DATE</div>
-        <div class="rc-next">${isTba(a) ? "To Be Announced" : fmtDate(firstReleaseMs(a))}</div>
+        <div class="rc-next">${tba ? "To Be Announced" : fmtDate(relMs)}</div>
+        ${timerHtml}
         ${admin}
       </div>`;
   }
@@ -812,6 +833,7 @@
     }
   };
 
+  // Live 1-second timer tick for Upcoming cards
   setInterval(() => {
     let moved = false;
     shownIds.forEach(id => {
@@ -820,9 +842,19 @@
       if (!isUpcoming(a)) { moved = true; return; }
       const el = $("left-" + id);
       if (el) el.textContent = timeLeft(a);
+      if (!isTba(a)) {
+        const box = $("up-cd-" + id);
+        if (box) {
+          const t = getTimerParts(firstReleaseMs(a));
+          box.querySelector('[data-u="d"]').textContent = t.d;
+          box.querySelector('[data-u="h"]').textContent = t.h;
+          box.querySelector('[data-u="m"]').textContent = t.m;
+          box.querySelector('[data-u="s"]').textContent = t.s;
+        }
+      }
     });
     if (moved) applyFilters();
-  }, 30000);
+  }, 1000);
 
   applyFilters();
 })();
