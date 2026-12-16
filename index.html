@@ -1128,25 +1128,119 @@
 
   function renderUpcoming() {
     initUpcomingUI();
+<!-- ===== UPCOMING ADD-ON (Paste right above </body>) ===== -->
+<style>
+  .up-bar { display:block; text-align:left; cursor:pointer; margin:12px 0 0; font-weight:700; border-color:var(--accent); color:var(--accent); }
+  #upcomingSection { scroll-margin-top:12px; margin-top:16px; }
+  .up-check { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--accent); }
+  .up-check input { width:18px; height:18px; accent-color:var(--accent); }
+</style>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  $("searchInput").insertAdjacentHTML("beforebegin",
+    '<button type="button" class="search up-bar" id="upBar">🚀 Upcoming Anime ↓</button>');
+  $("emptyMessage").insertAdjacentHTML("afterend", '<div id="upcomingSection"></div>');
+  $("upBar").onclick = () => $("upcomingSection").scrollIntoView({ behavior: "smooth" });
+
+  const dateRow = $("fNextDate").closest(".form-row");
+  dateRow.insertAdjacentHTML("afterend",
+    '<label class="up-check" id="upCheckLabel"><input type="checkbox" id="fUpcoming"> Show in Upcoming section</label>');
+  $("fDay").add(new Option("To Be Announced", "TBA"));
+
+  let checkedBeforeTba = null;
+  function toggleTbaFields() {
+    const tba = $("fDay").value === "TBA";
+    dateRow.style.display = tba ? "none" : "";
+    $("upCheckLabel").style.display = tba ? "none" : "flex";
+    if (tba) {
+      if (checkedBeforeTba === null) checkedBeforeTba = $("fUpcoming").checked;
+      $("fUpcoming").checked = true;
+    } else if (checkedBeforeTba !== null) {
+      $("fUpcoming").checked = checkedBeforeTba;
+      checkedBeforeTba = null;
+    }
+  }
+  $("fDay").addEventListener("change", toggleTbaFields);
+
+  // তারিখ বাছলে দিন নিজে থেকে বসবে (Daily হলে পরে হাতে বেছে নিন)
+  $("fNextDate").addEventListener("change", () => {
+    const v = $("fNextDate").value;
+    if (v) $("fDay").value = WEEKDAYS[new Date(v + "T00:00:00Z").getUTCDay()];
+  });
+
+  const isTba = a => a.dayOfWeek === "TBA";
+  const sortKey = a => isTba(a) ? Number.MAX_SAFE_INTEGER : firstReleaseMs(a);
+  const isUpcoming = a => isTba(a) || (a.upcoming === true && firstReleaseMs(a) > nowIstMs());
+  let shownIds = [];
+
+  function timeLeft(a) {
+    if (isTba(a)) return "TBA";
+    const diff = firstReleaseMs(a) - nowIstMs();
+    if (diff <= 0) return "Releasing soon";
+    const hours = Math.floor(diff / 3600000);
+    if (hours < 24) return hours <= 1 ? "In 1 hr" : `In ${hours} hrs`;
+    const days = Math.ceil(diff / DAY);
+    return `${days} day${days > 1 ? "s" : ""} left`;
+  }
+
+  function upCard(a) {
+    const tba = isTba(a);
+    const relMs = tba ? 0 : firstReleaseMs(a);
+    const diff = tba ? 0 : Math.max(0, Math.floor((relMs - nowIstMs()) / 1000));
+    const pad = n => String(n).padStart(2, "0");
+    const langs = (a.languages || []).map((l, i) =>
+      `<span class="rc-lang${i === 0 ? ' first' : ''}">${esc(l)}</span>`).join("");
+    const admin = isAdmin ? `
+      <div class="admin-card-actions">
+        <button class="btn-edit" onclick="openAnimeForm('${a.docId}')">✏️ Edit</button>
+        <button class="btn-del" data-del="${a.docId}">🗑️ Delete</button>
+      </div>` : "";
+    const timer = tba ? "" : `
+      <div class="rc-grid">
+        <div class="rc-box"><b id="ud-${a.docId}">${pad(Math.floor(diff / 86400))}</b><span>DAYS</span></div>
+        <div class="rc-box"><b id="uh-${a.docId}">${pad(Math.floor((diff % 86400) / 3600))}</b><span>HRS</span></div>
+        <div class="rc-box"><b id="um-${a.docId}">${pad(Math.floor((diff % 3600) / 60))}</b><span>MIN</span></div>
+        <div class="rc-box"><b id="us-${a.docId}">${pad(diff % 60)}</b><span>SEC</span></div>
+      </div>`;
+    return `
+      <div class="rc">
+        <div class="rc-top">
+          <img class="rc-poster" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div class="rc-info">
+            <h2 class="rc-title">${esc(a.title)}</h2>
+            <div class="rc-badges">
+              <span class="rc-season">${esc(a.season)}</span>
+              <span class="rc-ep" id="left-${a.docId}">${timeLeft(a)}</span>
+            </div>
+            <div class="rc-langs">${langs}</div>
+          </div>
+        </div>
+        <div class="rc-div"></div>
+        <div class="rc-label">RELEASE DATE</div>
+        <div class="rc-next">${tba ? "To Be Announced" : fmtDate(relMs)}</div>
+        ${timer}
+        ${admin}
+      </div>`;
+  }
+
+  function renderUpcoming() {
     const q = $("searchInput").value.toLowerCase().trim();
     const all = animeList.filter(isUpcoming).sort((x, y) => sortKey(x) - sortKey(y));
     shownIds = all.map(a => a.docId);
     const items = all.filter(a => a.title.toLowerCase().includes(q));
-    if ($("upBar")) $("upBar").textContent = `🚀 Upcoming Anime (${all.length}) ↓`;
+    $("upBar").textContent = `🚀 Upcoming Anime (${all.length}) ↓`;
     if (items.length) $("emptyMessage").classList.add("hidden");
-    if ($("upcomingSection")) {
-      $("upcomingSection").innerHTML =
-        `<div class="group-head"><span>🚀 Upcoming</span><small>${items.length} shows</small></div>` +
-        (items.length ? items.map(upCard).join("") : '<div class="empty">No upcoming anime.</div>');
-    }
+    $("upcomingSection").innerHTML =
+      `<div class="group-head"><span>🚀 Upcoming</span><small>${items.length} shows</small></div>` +
+      (items.length ? items.map(upCard).join("") : '<div class="empty">No upcoming anime.</div>');
   }
 
-  document.addEventListener("click", e => {
-    if (e.target.closest("#upcomingSection") && e.target.dataset.del) {
-      const id = e.target.dataset.del;
-      const a = animeList.find(x => x.docId === id);
-      if (a) deleteAnime(id, a.title);
-    }
+  $("upcomingSection").addEventListener("click", e => {
+    const id = e.target.dataset.del;
+    const a = id && animeList.find(x => x.docId === id);
+    if (a) deleteAnime(id, a.title);
   });
 
   const baseApply = applyFilters;
@@ -1159,10 +1253,9 @@
 
   const baseOpen = openAnimeForm;
   openAnimeForm = function (docId = null) {
-    initUpcomingUI();
     const item = animeList.find(a => a.docId === docId);
     checkedBeforeTba = null;
-    if ($("fUpcoming")) $("fUpcoming").checked = !!(item && item.upcoming);
+    $("fUpcoming").checked = !!(item && item.upcoming);
     baseOpen(docId);
     if (item && isTba(item)) $("fTime").value = "";
     toggleTbaFields();
@@ -1174,7 +1267,7 @@
   const baseSave = saveAnimeToFirebase;
   saveAnimeToFirebase = async function () {
     const tba = $("fDay").value === "TBA";
-    const upcoming = tba || ($("fUpcoming") ? $("fUpcoming").checked : false);
+    const upcoming = tba || $("fUpcoming").checked;
     const extra = tba ? { upcoming, nextDate: "TBA", time: "TBA" } : { upcoming };
     const oldDate = $("fNextDate").value, oldTime = $("fTime").value;
     if (tba) {
@@ -1200,14 +1293,12 @@
       const el = $("left-" + id);
       if (el) el.textContent = timeLeft(a);
       if (!isTba(a)) {
-        const box = $("up-cd-" + id);
-        if (box) {
-          const t = getTimerParts(firstReleaseMs(a));
-          box.querySelector('[data-u="d"]').textContent = t.d;
-          box.querySelector('[data-u="h"]').textContent = t.h;
-          box.querySelector('[data-u="m"]').textContent = t.m;
-          box.querySelector('[data-u="s"]').textContent = t.s;
-        }
+        const diff = Math.max(0, Math.floor((firstReleaseMs(a) - nowIstMs()) / 1000));
+        const set = (p, v) => { const b = $(p + id); if (b) b.textContent = String(v).padStart(2, "0"); };
+        set("ud-", Math.floor(diff / 86400));
+        set("uh-", Math.floor((diff % 86400) / 3600));
+        set("um-", Math.floor((diff % 3600) / 60));
+        set("us-", diff % 60);
       }
     });
     if (moved) applyFilters();
@@ -1217,5 +1308,6 @@
 })();
 </script>
 <!-- ===== UPCOMING ADD-ON END ===== -->
+
 </body>
 </html>
