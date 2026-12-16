@@ -667,5 +667,105 @@
     selectDay(WEEKDAYS[new Date(nowIstMs()).getUTCDay()]);
     setInterval(tick, 1000);
   </script>
+  <!-- ===== UPCOMING ADD-ON (</body> à¦à¦° à¦ à¦¿à¦• à¦‰à¦ªà¦°à§‡ à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨) ===== -->
+<style>
+  .up-bar { display:block; text-align:left; cursor:pointer; margin:12px 0 0; font-weight:700; border-color:var(--accent); color:var(--accent); }
+  #upcomingSection { scroll-margin-top:12px; }
+  .up-check { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--accent); }
+  .up-check input { width:18px; height:18px; accent-color:var(--accent); }
+</style>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  $("searchInput").insertAdjacentHTML("beforebegin",
+    '<button type="button" class="search up-bar" id="upBar">ðŸš€ Upcoming Anime â†“</button>');
+  $("emptyMessage").insertAdjacentHTML("afterend", '<div id="upcomingSection"></div>');
+  $("upBar").onclick = () => $("upcomingSection").scrollIntoView({ behavior: "smooth" });
+  $("fNextDate").closest(".form-row").insertAdjacentHTML("afterend",
+    '<label class="up-check"><input type="checkbox" id="fUpcoming"> Upcoming à¦¸à§‡à¦•à¦¶à¦¨à§‡ à¦°à¦¾à¦–à§à¦¨</label>');
+
+  // à¦°à¦¿à¦²à¦¿à¦œà§‡à¦° à¦¸à¦®à¦¯à¦¼ à¦ªà¦¾à¦° à¦¹à¦²à§‡ à¦¨à¦¿à¦œà§‡ à¦¥à§‡à¦•à§‡à¦‡ à¦®à§‚à¦² à¦¶à¦¿à¦¡à¦¿à¦‰à¦²à§‡ à¦šà¦²à§‡ à¦¯à¦¾à¦¬à§‡
+  const isUpcoming = a => a.upcoming === true && firstReleaseMs(a) > nowIstMs();
+  let shownIds = [];
+
+  function upCard(a) {
+    const days = Math.ceil((firstReleaseMs(a) - nowIstMs()) / DAY);
+    const langs = (a.languages || []).map((l, i) =>
+      `<span class="rc-lang${i === 0 ? ' first' : ''}">${esc(l)}</span>`).join("");
+    const admin = isAdmin ? `
+      <div class="admin-card-actions">
+        <button class="btn-edit" onclick="openAnimeForm('${a.docId}')">âœï¸ Edit</button>
+        <button class="btn-del" data-del="${a.docId}">ðŸ—‘ï¸ Delete</button>
+      </div>` : "";
+    return `
+      <div class="rc">
+        <div class="rc-top">
+          <img class="rc-poster" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div class="rc-info">
+            <h2 class="rc-title">${esc(a.title)}</h2>
+            <div class="rc-badges"><span class="rc-season">${esc(a.season)}</span><span class="rc-ep">${days} day${days > 1 ? "s" : ""} left</span></div>
+            <div class="rc-langs">${langs}</div>
+          </div>
+        </div>
+        <div class="rc-div"></div>
+        <div class="rc-label">RELEASE DATE</div>
+        <div class="rc-next">${fmtDate(firstReleaseMs(a))}</div>
+        ${admin}
+      </div>`;
+  }
+
+  function renderUpcoming() {
+    const q = $("searchInput").value.toLowerCase().trim();
+    const all = animeList.filter(isUpcoming).sort((x, y) => firstReleaseMs(x) - firstReleaseMs(y));
+    shownIds = all.map(a => a.docId);
+    const items = all.filter(a => a.title.toLowerCase().includes(q));
+    $("upcomingSection").innerHTML =
+      `<div class="group-head"><span>ðŸš€ Upcoming</span><small>${items.length} shows</small></div>` +
+      (items.length ? items.map(upCard).join("") : '<div class="empty">No upcoming anime.</div>');
+  }
+
+  $("upcomingSection").addEventListener("click", e => {
+    const id = e.target.dataset.del;
+    const a = id && animeList.find(x => x.docId === id);
+    if (a) deleteAnime(id, a.title);
+  });
+
+  const baseApply = applyFilters;
+  applyFilters = function () {
+    const all = animeList;
+    animeList = all.filter(a => !isUpcoming(a));
+    try { baseApply(); } finally { animeList = all; }
+    renderUpcoming();
+  };
+
+  const baseOpen = openAnimeForm;
+  openAnimeForm = function (docId = null) {
+    const item = animeList.find(a => a.docId === docId);
+    $("fUpcoming").checked = !!(item && item.upcoming);
+    baseOpen(docId);
+  };
+
+  // à¦¸à§‡à¦­ à¦•à¦°à¦¾à¦° à¦¸à¦®à¦¯à¦¼ à¦¶à§à¦§à§ upcoming à¦«à¦¿à¦²à§à¦¡à¦Ÿà¦¾ à¦¸à¦¾à¦¥à§‡ à¦¯à§‹à¦— à¦¹à¦¬à§‡
+  const proto = firebase.firestore.CollectionReference.prototype;
+  const docProto = firebase.firestore.DocumentReference.prototype;
+  const baseAdd = proto.add, baseUpdate = docProto.update;
+  const baseSave = saveAnimeToFirebase;
+  saveAnimeToFirebase = async function () {
+    const upcoming = $("fUpcoming").checked;
+    proto.add = function (data) { return baseAdd.call(this, { ...data, upcoming }); };
+    docProto.update = function (data) { return baseUpdate.call(this, { ...data, upcoming }); };
+    try { await baseSave(); }
+    finally { proto.add = baseAdd; docProto.update = baseUpdate; }
+  };
+
+  setInterval(() => {
+    if (shownIds.some(id => { const a = animeList.find(x => x.docId === id); return a && !isUpcoming(a); })) applyFilters();
+  }, 30000);
+
+  applyFilters();
+})();
+</script>
+<!-- ===== UPCOMING ADD-ON à¦¶à§‡à¦· ===== -->
 </body>
 </html>
