@@ -668,9 +668,10 @@
     setInterval(tick, 1000);
   </script>
   <!-- ===== UPCOMING ADD-ON (</body> à¦à¦° à¦ à¦¿à¦• à¦‰à¦ªà¦°à§‡ à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨) ===== -->
+<s<!-- ===== UPCOMING ADD-ON (Paste right above </body>) ===== -->
 <style>
   .up-bar { display:block; text-align:left; cursor:pointer; margin:12px 0 0; font-weight:700; border-color:var(--accent); color:var(--accent); }
-  #upcomingSection { scroll-margin-top:12px; }
+  #upcomingSection { scroll-margin-top:12px; margin-top:16px; }
   .up-check { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:13px; font-weight:700; color:var(--accent); }
   .up-check input { width:18px; height:18px; accent-color:var(--accent); }
 </style>
@@ -679,24 +680,58 @@
   const $ = id => document.getElementById(id);
 
   $("searchInput").insertAdjacentHTML("beforebegin",
-    '<button type="button" class="search up-bar" id="upBar">ðŸš€ Upcoming Anime â†“</button>');
+    '<button type="button" class="search up-bar" id="upBar">🚀 Upcoming Anime ↓</button>');
   $("emptyMessage").insertAdjacentHTML("afterend", '<div id="upcomingSection"></div>');
   $("upBar").onclick = () => $("upcomingSection").scrollIntoView({ behavior: "smooth" });
-  $("fNextDate").closest(".form-row").insertAdjacentHTML("afterend",
-    '<label class="up-check"><input type="checkbox" id="fUpcoming"> Upcoming à¦¸à§‡à¦•à¦¶à¦¨à§‡ à¦°à¦¾à¦–à§à¦¨</label>');
 
-  // à¦°à¦¿à¦²à¦¿à¦œà§‡à¦° à¦¸à¦®à¦¯à¦¼ à¦ªà¦¾à¦° à¦¹à¦²à§‡ à¦¨à¦¿à¦œà§‡ à¦¥à§‡à¦•à§‡à¦‡ à¦®à§‚à¦² à¦¶à¦¿à¦¡à¦¿à¦‰à¦²à§‡ à¦šà¦²à§‡ à¦¯à¦¾à¦¬à§‡
-  const isUpcoming = a => a.upcoming === true && firstReleaseMs(a) > nowIstMs();
+  const dateRow = $("fNextDate").closest(".form-row");
+  dateRow.insertAdjacentHTML("afterend",
+    '<label class="up-check" id="upCheckLabel"><input type="checkbox" id="fUpcoming"> Show in Upcoming section</label>');
+  $("fDay").add(new Option("To Be Announced", "TBA"));
+
+  let checkedBeforeTba = null;
+  function toggleTbaFields() {
+    const tba = $("fDay").value === "TBA";
+    dateRow.style.display = tba ? "none" : "";
+    $("upCheckLabel").style.display = tba ? "none" : "flex";
+    if (tba) {
+      if (checkedBeforeTba === null) checkedBeforeTba = $("fUpcoming").checked;
+      $("fUpcoming").checked = true;
+    } else if (checkedBeforeTba !== null) {
+      $("fUpcoming").checked = checkedBeforeTba;
+      checkedBeforeTba = null;
+    }
+  }
+  $("fDay").addEventListener("change", toggleTbaFields);
+
+  // তারিখ বাছলে দিন নিজে থেকে বসবে (Daily হলে পরে হাতে বেছে নিন)
+  $("fNextDate").addEventListener("change", () => {
+    const v = $("fNextDate").value;
+    if (v) $("fDay").value = WEEKDAYS[new Date(v + "T00:00:00Z").getUTCDay()];
+  });
+
+  const isTba = a => a.dayOfWeek === "TBA";
+  const sortKey = a => isTba(a) ? Number.MAX_SAFE_INTEGER : firstReleaseMs(a);
+  const isUpcoming = a => isTba(a) || (a.upcoming === true && firstReleaseMs(a) > nowIstMs());
   let shownIds = [];
 
+  function timeLeft(a) {
+    if (isTba(a)) return "TBA";
+    const diff = firstReleaseMs(a) - nowIstMs();
+    if (diff <= 0) return "Releasing soon";
+    const hours = Math.floor(diff / 3600000);
+    if (hours < 24) return hours <= 1 ? "In 1 hr" : `In ${hours} hrs`;
+    const days = Math.ceil(diff / DAY);
+    return `${days} day${days > 1 ? "s" : ""} left`;
+  }
+
   function upCard(a) {
-    const days = Math.ceil((firstReleaseMs(a) - nowIstMs()) / DAY);
     const langs = (a.languages || []).map((l, i) =>
       `<span class="rc-lang${i === 0 ? ' first' : ''}">${esc(l)}</span>`).join("");
     const admin = isAdmin ? `
       <div class="admin-card-actions">
-        <button class="btn-edit" onclick="openAnimeForm('${a.docId}')">âœï¸ Edit</button>
-        <button class="btn-del" data-del="${a.docId}">ðŸ—‘ï¸ Delete</button>
+        <button class="btn-edit" onclick="openAnimeForm('${a.docId}')">✏️ Edit</button>
+        <button class="btn-del" data-del="${a.docId}">🗑️ Delete</button>
       </div>` : "";
     return `
       <div class="rc">
@@ -704,24 +739,29 @@
           <img class="rc-poster" src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.visibility='hidden'">
           <div class="rc-info">
             <h2 class="rc-title">${esc(a.title)}</h2>
-            <div class="rc-badges"><span class="rc-season">${esc(a.season)}</span><span class="rc-ep">${days} day${days > 1 ? "s" : ""} left</span></div>
+            <div class="rc-badges">
+              <span class="rc-season">${esc(a.season)}</span>
+              <span class="rc-ep" id="left-${a.docId}">${timeLeft(a)}</span>
+            </div>
             <div class="rc-langs">${langs}</div>
           </div>
         </div>
         <div class="rc-div"></div>
         <div class="rc-label">RELEASE DATE</div>
-        <div class="rc-next">${fmtDate(firstReleaseMs(a))}</div>
+        <div class="rc-next">${isTba(a) ? "To Be Announced" : fmtDate(firstReleaseMs(a))}</div>
         ${admin}
       </div>`;
   }
 
   function renderUpcoming() {
     const q = $("searchInput").value.toLowerCase().trim();
-    const all = animeList.filter(isUpcoming).sort((x, y) => firstReleaseMs(x) - firstReleaseMs(y));
+    const all = animeList.filter(isUpcoming).sort((x, y) => sortKey(x) - sortKey(y));
     shownIds = all.map(a => a.docId);
     const items = all.filter(a => a.title.toLowerCase().includes(q));
+    $("upBar").textContent = `🚀 Upcoming Anime (${all.length}) ↓`;
+    if (items.length) $("emptyMessage").classList.add("hidden");
     $("upcomingSection").innerHTML =
-      `<div class="group-head"><span>ðŸš€ Upcoming</span><small>${items.length} shows</small></div>` +
+      `<div class="group-head"><span>🚀 Upcoming</span><small>${items.length} shows</small></div>` +
       (items.length ? items.map(upCard).join("") : '<div class="empty">No upcoming anime.</div>');
   }
 
@@ -742,30 +782,51 @@
   const baseOpen = openAnimeForm;
   openAnimeForm = function (docId = null) {
     const item = animeList.find(a => a.docId === docId);
+    checkedBeforeTba = null;
     $("fUpcoming").checked = !!(item && item.upcoming);
     baseOpen(docId);
+    if (item && isTba(item)) $("fTime").value = "";
+    toggleTbaFields();
   };
 
-  // à¦¸à§‡à¦­ à¦•à¦°à¦¾à¦° à¦¸à¦®à¦¯à¦¼ à¦¶à§à¦§à§ upcoming à¦«à¦¿à¦²à§à¦¡à¦Ÿà¦¾ à¦¸à¦¾à¦¥à§‡ à¦¯à§‹à¦— à¦¹à¦¬à§‡
   const proto = firebase.firestore.CollectionReference.prototype;
   const docProto = firebase.firestore.DocumentReference.prototype;
   const baseAdd = proto.add, baseUpdate = docProto.update;
   const baseSave = saveAnimeToFirebase;
   saveAnimeToFirebase = async function () {
-    const upcoming = $("fUpcoming").checked;
-    proto.add = function (data) { return baseAdd.call(this, { ...data, upcoming }); };
-    docProto.update = function (data) { return baseUpdate.call(this, { ...data, upcoming }); };
+    const tba = $("fDay").value === "TBA";
+    const upcoming = tba || $("fUpcoming").checked;
+    const extra = tba ? { upcoming, nextDate: "TBA", time: "TBA" } : { upcoming };
+    const oldDate = $("fNextDate").value, oldTime = $("fTime").value;
+    if (tba) {
+      $("fNextDate").value = "2000-01-01";
+      $("fTime").value = "TBA";
+    }
+    proto.add = function (data) { return baseAdd.call(this, { ...data, ...extra }); };
+    docProto.update = function (data) { return baseUpdate.call(this, { ...data, ...extra }); };
     try { await baseSave(); }
-    finally { proto.add = baseAdd; docProto.update = baseUpdate; }
+    finally {
+      proto.add = baseAdd;
+      docProto.update = baseUpdate;
+      if (tba) { $("fNextDate").value = oldDate; $("fTime").value = oldTime; }
+    }
   };
 
   setInterval(() => {
-    if (shownIds.some(id => { const a = animeList.find(x => x.docId === id); return a && !isUpcoming(a); })) applyFilters();
+    let moved = false;
+    shownIds.forEach(id => {
+      const a = animeList.find(x => x.docId === id);
+      if (!a) return;
+      if (!isUpcoming(a)) { moved = true; return; }
+      const el = $("left-" + id);
+      if (el) el.textContent = timeLeft(a);
+    });
+    if (moved) applyFilters();
   }, 30000);
 
   applyFilters();
 })();
 </script>
-<!-- ===== UPCOMING ADD-ON à¦¶à§‡à¦· ===== -->
+<!-- ===== UPCOMING ADD-ON END ===== -->
 </body>
 </html>
